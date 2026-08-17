@@ -39,15 +39,28 @@ class HabitListViewModel @Inject constructor(
         }
     }
 
-    fun updateHabit(habit: HabitEntity, isChecked: Boolean) {
-        viewModelScope.launch {
-            repository.updateHabit(habit.copy(isChecked = isChecked))
-        }
-    }
+//    fun updateHabit(habit: HabitEntity, isChecked: Boolean) {
+//        viewModelScope.launch {
+//            repository.updateHabit(habit.copy(isChecked = isChecked))
+//        }
+//    }
 
     fun deleteHabit(habitId: HabitEntity) {
         viewModelScope.launch {
             repository.deleteHabit(habitId)
+        }
+    }
+
+    fun updateHabit(habit: HabitEntity, isChecked: Boolean) {
+        viewModelScope.launch {
+            val updatedHabit = habit.copy(
+                completedAt = if (isChecked) {
+                    System.currentTimeMillis()
+                } else {
+                    null
+                }
+            )
+            repository.updateHabit(updatedHabit)
         }
     }
 }

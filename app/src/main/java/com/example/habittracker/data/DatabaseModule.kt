@@ -23,7 +23,8 @@ class DatabaseModule {
             context,
             AppDatabase::class.java,
             "habits_database"
-        ).build()
+        ).fallbackToDestructiveMigration()
+            .build()
     }
 
     @Provides

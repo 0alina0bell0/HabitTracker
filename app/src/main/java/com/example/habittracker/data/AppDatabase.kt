@@ -8,7 +8,7 @@ import androidx.room.TypeConverters
 import dagger.hilt.android.qualifiers.ApplicationContext
 
 
-@Database(entities = [HabitEntity::class], version = 2, exportSchema = false)
+@Database(entities = [HabitEntity::class], version = 4, exportSchema = false)
 @TypeConverters(HabitCategoryConverter::class, HabitFrequencyConverter::class)
 abstract class AppDatabase : RoomDatabase() {
 
@@ -26,7 +26,8 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "habits_database"
-                ).build()
+                ).fallbackToDestructiveMigration()
+                    .build()
 
                 INSTANCE = instance
                 instance

@@ -1,5 +1,7 @@
 package com.example.habittracker.ui.theme.habitLlist
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,17 +20,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.habittracker.data.HabitCategory
 import com.example.habittracker.data.HabitEntity
 import com.example.habittracker.data.HabitFrequency
-import com.example.habittracker.domain.Habit
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun HabitItem(
     habit: HabitEntity,
-    onCheckedChange: (Boolean) -> Unit,
+    onCheckedChange: (HabitEntity, Boolean) -> Unit,
     onDelete: () -> Unit
 ) {
 
@@ -43,9 +47,13 @@ fun HabitItem(
                 .padding(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            val checked = isWeekActiveToday(habit) && isCompletedToday(habit)
+
             Checkbox(
-                checked = habit.isChecked,
-                onCheckedChange = onCheckedChange
+                checked = checked,
+                onCheckedChange = { isChecked ->
+                    onCheckedChange(habit, isChecked)
+                }
             )
 
             Spacer(modifier = Modifier.width(12.dp))
@@ -63,6 +71,12 @@ fun HabitItem(
                     text = "Частота: ${habit.frequency.name}",
                     style = MaterialTheme.typography.bodySmall
                 )
+                if ( habit.frequency == HabitFrequency.WEEKLY){
+                    Text(
+                        text = "День недели: ${habit.selectedDays.name}",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
             }
 
             Box(
@@ -79,6 +93,41 @@ fun HabitItem(
                 }
             }
         }
+    }
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
+private fun isCompletedToday(habit: HabitEntity): Boolean {
+    if (habit.completedAt == null) return false
+
+    val zoneId = ZoneId.systemDefault()
+
+    val completedDate = Instant
+        .ofEpochMilli(habit.completedAt)
+        .atZone(zoneId)
+        .toLocalDate()
+
+    val today = LocalDate.now(zoneId)
+
+    return if (habit.frequency == HabitFrequency.MONTHLY){
+        completedDate.month == today.month
+    } else {
+        completedDate == today
+    }
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
+fun isWeekActiveToday(
+    habit: HabitEntity
+): Boolean {
+    val today = LocalDate.now().dayOfWeek
+
+    return when (habit.frequency) {
+        HabitFrequency.DAILY -> true
+
+        HabitFrequency.WEEKLY -> habit.selectedDays.name == today.name
+
+        HabitFrequency.MONTHLY -> true
     }
 }
 

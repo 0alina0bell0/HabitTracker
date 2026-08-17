@@ -1,5 +1,7 @@
 package com.example.habittracker.ui.theme.habitСreate
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,10 +34,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.example.habittracker.data.HabitCategory
 import com.example.habittracker.data.HabitEntity
 import com.example.habittracker.data.HabitFrequency
 import com.example.habittracker.domain.Habit
+import com.example.habittracker.ui.theme.HabitCreateViewModel
+import java.time.DayOfWeek
+
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun HabitCreateScreen(
     onBackClick: () -> Unit,
@@ -45,6 +52,7 @@ fun HabitCreateScreen(
     var title by rememberSaveable { mutableStateOf("") }
     var selectedCategory by rememberSaveable { mutableStateOf(HabitCategory.HEALTH) }
     var selectedFrequency by rememberSaveable { mutableStateOf(HabitFrequency.DAILY) }
+    var selectedDay by remember { mutableStateOf(DayOfWeek.MONDAY) }
 
     val isSaveEnabled = title.isNotBlank()
 
@@ -91,6 +99,17 @@ fun HabitCreateScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
+        if (selectedFrequency == HabitFrequency.WEEKLY) {
+            Spacer(modifier = Modifier.height(12.dp))
+
+            DropdownMenuBox(
+                options = DayOfWeek.values().toList(),
+                selectedOption = selectedDay,
+                onOptionSelected = { selectedDay = it },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
         Spacer(modifier = Modifier.height(24.dp))
 
         Row(
@@ -109,9 +128,9 @@ fun HabitCreateScreen(
                         title = title.trim(),
                         isChecked = false,
                         category = selectedCategory,
-                        frequency = selectedFrequency
+                        frequency = selectedFrequency,
+                        selectedDays = selectedDay
                     )
-
                     onSaveClick(newHabit)
                 }
             ) {
